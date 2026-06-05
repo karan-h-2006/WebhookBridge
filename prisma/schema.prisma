@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WebhookProvider {
+  stripe
+  github
+  twilio
+  generic
+}
+
+enum WebhookEventStatus {
+  received
+  queued
+  delivered
+  failed
+}
+
+model WebhookEndpoint {
+  id               String          @id @default(uuid())
+  name             String
+  path             String          @unique
+  provider         WebhookProvider
+  secret           String
+  targetUrl        String
+  signatureHeader  String?
+  enabled          Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  events           WebhookEvent[]
+}
+
+model WebhookEvent {
+  id             String             @id @default(uuid())
+  endpointId     String
+  endpoint       WebhookEndpoint    @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  requestId      String
+  headers        Json
+  rawBody        Bytes
+  verified       Boolean
+  idempotencyKey String?
+  receivedAt     DateTime           @default(now())
+  status         WebhookEventStatus @default(received)
+  deliveryAttempts DeliveryAttempt[]
+  deadLetter     DeadLetter?
+
+  @@index([endpointId])
+  @@index([receivedAt])
+  @@index([idempotencyKey])
+}
+
+model DeliveryAttempt {
+  id            String       @id @default(uuid())
+  eventId       String
+  event         WebhookEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  attemptNumber Int
+  statusCode    Int?
+  responseBody  String?
+  error         String?
+  createdAt     DateTime     @default(now())
+
+  @@index([eventId])
+}
+
+model DeadLetter {
+  id        String       @id @default(uuid())
+  eventId   String       @unique
+  event     WebhookEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  reason    String
+  payload   Json
+  createdAt DateTime     @default(now())
+}
