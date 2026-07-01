@@ -1,0 +1,6 @@
+$kind: http-request
+name: Delete Endpoint
+method: DELETE
+url: '{{baseUrl}}/admin/endpoints/{{endpointId}}'
+order: 5000
+description: Deletes a webhook endpoint by UUID. Returns 204 No Content on success.

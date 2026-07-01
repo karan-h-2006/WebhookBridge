@@ -17,9 +17,14 @@ export function getRedisConnectionOptions(): RedisOptions {
 export const redisConnection = getRedisConnectionOptions();
 
 export const redis = new Redis(redisConnection);
+export const redisSubscriber = new Redis(redisConnection);
 
 redis.on('error', (err) => {
   logger.error('Redis connection error', { message: err.message });
+});
+
+redisSubscriber.on('error', (err) => {
+  logger.error('Redis subscriber connection error', { message: err.message });
 });
 
 export async function pingRedis(): Promise<boolean> {

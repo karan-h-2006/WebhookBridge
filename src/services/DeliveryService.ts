@@ -9,6 +9,7 @@ import {
   deliveryFailuresTotal,
 } from '../lib/metrics';
 import { logger } from '../lib/logger';
+import { redis } from '../lib/redis';
 import { addToDeadLetterQueue } from '../workers/deliveryQueue';
 
 const FORWARD_HEADERS = [
@@ -65,6 +66,13 @@ export class DeliveryService {
       if (response.ok) {
         deliveryAttemptsTotal.labels(eventId, 'true').inc();
         await this.eventRepository.updateStatus(eventId, 'delivered');
+        
+        try {
+          await redis.publish('events:delivery', JSON.stringify({ eventId, status: 'delivered', attemptNumber }));
+        } catch (err) {
+          logger.error('Failed to publish delivery event', { error: err });
+        }
+
         logger.info('Webhook delivered', { eventId, attemptNumber });
         return;
       }
@@ -97,6 +105,12 @@ export class DeliveryService {
 
     deliveryFailuresTotal.labels(eventId).inc();
     await this.eventRepository.updateStatus(eventId, 'failed');
+
+    try {
+      await redis.publish('events:delivery', JSON.stringify({ eventId, status: 'failed', reason }));
+    } catch (err) {
+      logger.error('Failed to publish delivery event', { error: err });
+    }
 
     const existing = await this.deadLetterRepository.findByEventId(eventId);
     if (!existing) {

@@ -1,0 +1,6 @@
+$kind: http-request
+name: Metrics
+method: GET
+url: '{{baseUrl}}/metrics'
+order: 2000
+description: 'Returns Prometheus-format metrics including webhook received/verified counters, delivery attempt counters, delivery duration histograms, and HTTP request duration histograms.'

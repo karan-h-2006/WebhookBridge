@@ -9,6 +9,8 @@ import {
   CreateEndpointDto,
   UpdateEndpointDto,
 } from '../validators/endpointSchemas';
+import { redis } from '../lib/redis';
+import { logger } from '../lib/logger';
 
 export class EndpointService {
   constructor(
@@ -20,6 +22,19 @@ export class EndpointService {
   }
 
   async getById(id: string): Promise<WebhookEndpoint> {
+    const cacheKey = `endpoint:${id}`;
+    try {
+      const cached = await redis.get(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        parsed.createdAt = new Date(parsed.createdAt);
+        parsed.updatedAt = new Date(parsed.updatedAt);
+        return parsed as WebhookEndpoint;
+      }
+    } catch (err) {
+      logger.error('Redis get error in EndpointService', { error: err });
+    }
+
     const endpoint = await this.endpointRepository.findById(id);
     if (!endpoint) {
       throw new AppError(
@@ -28,6 +43,13 @@ export class EndpointService {
         404,
       );
     }
+
+    try {
+      await redis.setex(cacheKey, 300, JSON.stringify(endpoint));
+    } catch (err) {
+      logger.error('Redis set error in EndpointService', { error: err });
+    }
+
     return endpoint;
   }
 
@@ -76,11 +98,22 @@ export class EndpointService {
       ...(dto.enabled !== undefined && { enabled: dto.enabled }),
     };
 
-    return this.endpointRepository.update(id, input);
+    const updated = await this.endpointRepository.update(id, input);
+    try {
+      await redis.del(`endpoint:${id}`);
+    } catch (err) {
+      logger.error('Redis del error in EndpointService', { error: err });
+    }
+    return updated;
   }
 
   async delete(id: string): Promise<void> {
     await this.getById(id);
     await this.endpointRepository.delete(id);
+    try {
+      await redis.del(`endpoint:${id}`);
+    } catch (err) {
+      logger.error('Redis del error in EndpointService', { error: err });
+    }
   }
 }

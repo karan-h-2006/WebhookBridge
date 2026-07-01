@@ -1,0 +1,21 @@
+$kind: http-request
+name: Create Endpoint
+method: POST
+url: '{{baseUrl}}/admin/endpoints'
+order: 3000
+description: 'Creates a new webhook endpoint. Provider must be one of: stripe, github, twilio, generic.'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "My Stripe Endpoint",
+      "path": "/stripe/payments",
+      "provider": "stripe",
+      "secret": "whsec_test_secret",
+      "targetUrl": "https://example.com/webhooks/stripe",
+      "signatureHeader": "stripe-signature",
+      "enabled": true
+    }

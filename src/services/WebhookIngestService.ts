@@ -1,6 +1,6 @@
 import { WebhookEvent, WebhookProvider } from '@prisma/client';
 import { AppError, ErrorCodes } from '../errors/AppError';
-import { EndpointRepository } from '../repositories/EndpointRepository';
+import { EndpointService } from './EndpointService';
 import { EventRepository } from '../repositories/EventRepository';
 import { SearchRepository } from '../repositories/SearchRepository';
 import { SignatureService } from './SignatureService';
@@ -24,22 +24,14 @@ export interface IngestWebhookResult {
 
 export class WebhookIngestService {
   constructor(
-    private readonly endpointRepository = new EndpointRepository(),
+    private readonly endpointService = new EndpointService(),
     private readonly eventRepository = new EventRepository(),
     private readonly signatureService = new SignatureService(),
     private readonly searchRepository = new SearchRepository(),
   ) {}
 
   async ingest(input: IngestWebhookInput): Promise<IngestWebhookResult> {
-    const endpoint = await this.endpointRepository.findById(input.endpointId);
-
-    if (!endpoint) {
-      throw new AppError(
-        ErrorCodes.NOT_FOUND,
-        'Webhook endpoint not found',
-        404,
-      );
-    }
+    const endpoint = await this.endpointService.getById(input.endpointId);
 
     if (!endpoint.enabled) {
       throw new AppError(
@@ -149,6 +141,8 @@ export class WebhookIngestService {
       provider: provider as WebhookProvider,
       receivedAt: event.receivedAt,
       rawBody: Buffer.from(event.rawBody),
+    }).catch((err) => {
+      logger.error('Failed to index event to Elasticsearch', { error: err });
     });
   }
 }

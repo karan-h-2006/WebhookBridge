@@ -1,0 +1,31 @@
+$kind: http-request
+name: Search Events
+method: GET
+url: '{{baseUrl}}/admin/events'
+order: 1000
+description: Search webhook events with optional filters. Backed by Elasticsearch.
+queryParams:
+  - key: query
+    value: ''
+    description: Free-text search string
+    disabled: true
+  - key: endpointId
+    value: ''
+    description: Filter by endpoint UUID
+    disabled: true
+  - key: from
+    value: '2024-01-01T00:00:00Z'
+    description: 'ISO 8601 datetime start range'
+    disabled: true
+  - key: to
+    value: ''
+    description: 'ISO 8601 datetime end range'
+    disabled: true
+  - key: page
+    value: '1'
+    description: 'Page number (default: 1)'
+    disabled: true
+  - key: pageSize
+    value: '20'
+    description: 'Results per page, max 100 (default: 20)'
+    disabled: true

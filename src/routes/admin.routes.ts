@@ -14,6 +14,7 @@ router.patch('/endpoints/:id', EndpointController.update);
 router.delete('/endpoints/:id', EndpointController.remove);
 
 router.get('/events', EventController.search);
+router.get('/events/stream', EventController.stream);
 router.post('/events/:id/replay', EventController.replay);
 router.get('/events/:id', EventController.getById);
 

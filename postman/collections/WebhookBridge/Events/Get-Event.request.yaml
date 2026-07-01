@@ -1,0 +1,6 @@
+$kind: http-request
+name: Get Event
+method: GET
+url: '{{baseUrl}}/admin/events/{{eventId}}'
+order: 2000
+description: Returns a single webhook event by its UUID.

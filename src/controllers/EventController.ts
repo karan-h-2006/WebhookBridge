@@ -4,6 +4,8 @@ import {
   eventIdParamSchema,
   searchEventsQuerySchema,
 } from '../validators/eventSchemas';
+import { redisSubscriber } from '../lib/redis';
+import { logger } from '../lib/logger';
 
 const eventSearchService = new EventSearchService();
 
@@ -48,5 +50,30 @@ export class EventController {
     } catch (err) {
       next(err);
     }
+  }
+
+  static stream(req: Request, res: Response): void {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders();
+
+    const listener = (channel: string, message: string) => {
+      if (channel === 'events:delivery') {
+        res.write(`data: ${message}\n\n`);
+      }
+    };
+
+    redisSubscriber.subscribe('events:delivery', (err) => {
+      if (err) {
+        logger.error('Failed to subscribe to events:delivery', { error: err });
+      }
+    });
+
+    redisSubscriber.on('message', listener);
+
+    req.on('close', () => {
+      redisSubscriber.off('message', listener);
+    });
   }
 }
