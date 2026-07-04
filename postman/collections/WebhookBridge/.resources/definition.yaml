@@ -1,0 +1,5 @@
+$kind: collection
+name: WebhookBridge
+variables:
+  baseUrl: ""
+  endpointId: ""

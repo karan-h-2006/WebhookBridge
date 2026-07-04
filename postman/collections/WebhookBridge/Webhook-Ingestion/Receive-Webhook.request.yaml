@@ -1,14 +1,67 @@
 $kind: http-request
 name: Receive Webhook
 method: POST
-url: '{{baseUrl}}/webhooks/{{endpointId}}'
+url: "{{baseUrl}}/webhooks/{{endpointId}}"
+scripts:
+  - type: beforeRequest
+    code: "// 1. The exact secret from your database registration\r
+
+      const secret = \"whsec_test_secret\";\r
+
+      \r
+
+      // 2. Stripe uses the current timestamp (in seconds) to prevent replay attacks\r
+
+      const timestamp = Math.floor(Date.now() / 1000).toString();\r
+
+      \r
+
+      // 3. Extract the exact raw body string\r
+
+      const payload = pm.request.body.raw || \"\";\r
+
+      \r
+
+      if (!payload) {\r
+
+      \    console.warn(\"No request body found. Ensure you are sending raw JSON.\");\r
+
+      }\r
+
+      \r
+
+      // 4. Stripe concatenates the timestamp and the payload with a period\r
+
+      const signedPayload = timestamp + '.' + payload;\r
+
+      \r
+
+      // 5. Generate the HMAC-SHA256 hash\r
+
+      const hash = CryptoJS.HmacSHA256(signedPayload, secret);\r
+
+      const signature = hash.toString(CryptoJS.enc.Hex);\r
+
+      \r
+
+      // 6. Construct the exact header format Stripe uses\r
+
+      const stripeSignatureHeader = `t=${timestamp},v1=${signature}`;\r
+
+      \r
+
+      // 7. Inject it into the header you defined: 'stripe-signature'\r
+
+      pm.request.headers.add({ key: 'stripe-signature', value: stripeSignatureHeader });"
+    language: text/javascript
 order: 1000
-description: "Receives a raw webhook payload for the given endpoint. The body is required and can be any content type. Signature verification is performed based on the endpoint\u2019s provider configuration."
+description: Receives a raw webhook payload for the given endpoint. The body is required and can be any content type. Signature verification is performed based on the endpoint’s provider configuration.
 headers:
   - key: Content-Type
     value: application/json
   - key: stripe-signature
-    value: 't=1234567890,v1=test_signature'
+    value: t=1234567890,v1=test_signature
+    disabled: true
 body:
   type: text
-  content: '{"type":"payment_intent.succeeded","data":{"object":{"id":"pi_test_123"}}}'
+  content: Testing
