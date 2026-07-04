@@ -1,0 +1,6 @@
+$kind: http-request
+name: List Endpoints
+method: GET
+url: '{{baseUrl}}/admin/endpoints'
+order: 1000
+description: Returns all configured webhook endpoints.

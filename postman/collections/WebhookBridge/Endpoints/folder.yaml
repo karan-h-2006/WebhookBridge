@@ -1,0 +1,3 @@
+$kind: collection
+name: Endpoints
+description: CRUD operations for managing webhook endpoint configurations.

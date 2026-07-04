@@ -1,0 +1,9 @@
+$kind: http-request
+name: Get Endpoint
+method: GET
+url: '{{baseUrl}}/admin/endpoints/{{endpointId}}'
+order: 2000
+description: Returns a single webhook endpoint by its UUID.
+pathVariables:
+  - key: endpointId
+    value: '{{endpointId}}'

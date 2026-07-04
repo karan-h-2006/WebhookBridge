@@ -1,0 +1,15 @@
+$kind: http-request
+name: Update Endpoint
+method: PATCH
+url: "{{baseUrl}}/admin/endpoints/{{endpointId}}"
+order: 4000
+description: Partially updates a webhook endpoint. All fields are optional.
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Updated Endpoint Name",
+      "enabled": true
+    }

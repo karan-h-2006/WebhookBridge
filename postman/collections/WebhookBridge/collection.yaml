@@ -1,0 +1,13 @@
+$kind: collection
+name: WebhookBridge
+description: |-
+  API collection for WebhookBridge — a webhook ingestion and delivery service.
+  
+  Supports managing webhook endpoints, ingesting webhook events, searching/replaying events, and observability via health and metrics endpoints.
+variables:
+  - key: baseUrl
+    value: 'http://localhost:3000'
+  - key: endpointId
+    value: ''
+  - key: eventId
+    value: ''

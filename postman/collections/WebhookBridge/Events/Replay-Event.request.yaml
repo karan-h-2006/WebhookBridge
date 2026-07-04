@@ -1,0 +1,6 @@
+$kind: http-request
+name: Replay Event
+method: POST
+url: '{{baseUrl}}/admin/events/{{eventId}}/replay'
+order: 3000
+description: Re-queues a webhook event for delivery to its target URL.

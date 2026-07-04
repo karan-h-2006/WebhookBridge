@@ -1,0 +1,6 @@
+$kind: http-request
+name: Health Check
+method: GET
+url: '{{baseUrl}}/health'
+order: 1000
+description: 'Returns the health status of the service and its dependencies (database, Redis, Elasticsearch). Returns 200 if healthy, 503 if degraded.'

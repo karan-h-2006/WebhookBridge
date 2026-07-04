@@ -1,0 +1,3 @@
+$kind: collection
+name: Events
+description: Search, retrieve, and replay webhook events.
